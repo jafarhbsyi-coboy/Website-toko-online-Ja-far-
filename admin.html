@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -17,6 +18,7 @@ input,textarea,button{font:inherit;width:100%;padding:12px;margin:6px 0;border-r
 input,textarea{border:1px solid #d8d2e8}
 textarea{min-height:75px}
 button{border:0;background:#6338ce;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 .secondary{background:#e9e5f5;color:#392b65}
 .danger{background:#d93650}
 .small{width:auto;padding:9px 13px}
@@ -35,12 +37,15 @@ label{font-size:13px;font-weight:bold;display:block;margin-top:9px}
 </style>
 </head>
 <body>
+
 <header>
 <h2>🛍️ Admin Zeinshop313</h2>
 <p>Kelola produk, harga dan foto toko kamu</p>
 </header>
+
 <main>
 <div id="message"></div>
+
 <section class="card" id="loginBox">
 <h3>Login Administrator</h3>
 <input type="email" id="email" placeholder="Email administrator">
@@ -49,6 +54,7 @@ label{font-size:13px;font-weight:bold;display:block;margin-top:9px}
 </section>
 
 <section id="dashboard" class="hidden">
+
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h3>Dashboard Produk</h3>
@@ -62,20 +68,28 @@ label{font-size:13px;font-weight:bold;display:block;margin-top:9px}
 <div class="card" id="formBox">
 <h3 id="formTitle">Tambah Produk</h3>
 <input type="hidden" id="productId">
+
 <label>Nama produk *</label>
 <input id="name" placeholder="Nama produk">
+
 <label>Harga (Rupiah) *</label>
 <input id="price" type="number" min="0" placeholder="5000">
+
 <label>Stok</label>
 <input id="stock" type="number" min="0" value="0">
+
 <label>Kategori</label>
 <input id="category" placeholder="Kategori produk">
+
 <label>Deskripsi produk</label>
 <textarea id="description" placeholder="Deskripsi produk"></textarea>
+
 <label>Foto produk</label>
 <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+
 <img id="preview" alt="Pratinjau foto">
 <p style="font-size:12px;color:#777">JPG, PNG atau WEBP. Maksimal 5 MB.</p>
+
 <button id="saveBtn" onclick="saveProduct()">SIMPAN PRODUK</button>
 <button class="secondary" onclick="newProduct()">KOSONGKAN FORMULIR</button>
 </div>
@@ -84,95 +98,246 @@ label{font-size:13px;font-weight:bold;display:block;margin-top:9px}
 <h3>Daftar Produk</h3>
 <div id="productList">Memuat produk...</div>
 </div>
+
 </section>
 </main>
 
 <script>
-const SUPABASE_URL="https://cauhaaqyriklxlofqsvc.supabase.co";
-const SUPABASE_KEY="sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
-const BUCKET="zeinshop313-images";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,oldImage="",busy=false;
+"use strict";
 
+// KONFIGURASI SUPABASE
+const SUPABASE_URL="https://cauhaaqyriklxlofqsvc.supabase.co";
+
+const SUPABASE_KEY="sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
+
+const BUCKET="zeinshop313-images";
+const TABLE="zeinshop_products";
+
+const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let currentUser=null;
+let oldImage="";
+let busy=false;
+
+// PESAN
 function message(t,type="ok"){
 const e=document.getElementById("message");
-e.textContent=t;e.className=type;e.style.display="block";
+e.textContent=t;
+e.className=type;
+e.style.display="block";
 window.scrollTo(0,0);
 }
-function hideMessage(){document.getElementById("message").style.display="none"}
 
+function hideMessage(){
+document.getElementById("message").style.display="none";
+}
+
+// TAMPILAN LOGIN
 function showLogin(){
 document.getElementById("loginBox").classList.remove("hidden");
 document.getElementById("dashboard").classList.add("hidden");
 }
+
+// PERIKSA ADMIN
 async function checkAdmin(){
-const {data:{session}}=await db.auth.getSession();
-if(!session){showLogin();return}
+try{
+const {data,error}=await db.auth.getSession();
+
+if(error)throw error;
+
+const session=data.session;
+
+if(!session){
+showLogin();
+return;
+}
+
 currentUser=session.user;
-const {data,error}=await db.rpc("is_zeinshop_admin");
-if(error||data!==true){
-currentUser=null;await db.auth.signOut();showLogin();
-message("Akun belum memiliki izin admin.","err");return;
+
+const {data:isAdmin,error:adminError}=await db.rpc(
+"is_zeinshop_admin"
+);
+
+if(adminError)throw adminError;
+
+if(isAdmin!==true){
+await db.auth.signOut();
+currentUser=null;
+showLogin();
+message("Akun belum memiliki izin admin Zeinshop313.","err");
+return;
 }
+
 await showDashboard();
+
+}catch(e){
+currentUser=null;
+showLogin();
+message("Gagal memeriksa admin: "+e.message,"err");
 }
+}
+
+// TAMPILKAN DASHBOARD
 async function showDashboard(){
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("dashboard").classList.remove("hidden");
-document.getElementById("adminInfo").textContent="Login: "+currentUser.email;
+
+document.getElementById("adminInfo").textContent=
+"Login: "+currentUser.email;
+
 await loadProducts();
 }
+
+// LOGIN ADMIN
 async function login(){
+
 if(busy)return;
+
 hideMessage();
+
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
-if(!email||!password){message("Isi email dan password.","err");return}
+
+if(!email||!password){
+message("Isi email dan password.","err");
+return;
+}
+
 busy=true;
+
 const btn=document.getElementById("loginBtn");
-btn.disabled=true;btn.textContent="Memeriksa...";
+btn.disabled=true;
+btn.textContent="Memeriksa...";
+
 try{
-const {data,error}=await db.auth.signInWithPassword({email,password});
+
+const {data,error}=await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+
 if(error)throw error;
+
 currentUser=data.user;
-const {data:isAdmin,error:adminError}=await db.rpc("is_zeinshop_admin");
-if(adminError||isAdmin!==true){
-await db.auth.signOut();currentUser=null;
+
+const {data:isAdmin,error:adminError}=await db.rpc(
+"is_zeinshop_admin"
+);
+
+if(adminError)throw adminError;
+
+if(isAdmin!==true){
+await db.auth.signOut();
+currentUser=null;
 throw new Error("Akun belum terdaftar sebagai admin Zeinshop313.");
 }
+
 message("Login berhasil!");
+
 await showDashboard();
-}catch(e){message("Login gagal: "+e.message,"err")}
-finally{busy=false;btn.disabled=false;btn.textContent="LOGIN ADMIN"}
+
+}catch(e){
+
+message("Login gagal: "+e.message,"err");
+
+}finally{
+
+busy=false;
+btn.disabled=false;
+btn.textContent="LOGIN ADMIN";
+
 }
+}
+
+// LOGOUT
 async function logout(){
-await db.auth.signOut();currentUser=null;showLogin();
+try{
+const {error}=await db.auth.signOut();
+if(error)throw error;
+
+currentUser=null;
+showLogin();
 message("Berhasil keluar.");
+
+}catch(e){
+message("Gagal keluar: "+e.message,"err");
 }
+}
+
+// FORM PRODUK BARU
 function newProduct(){
-["productId","name","price","category","description"].forEach(id=>document.getElementById(id).value="");
+
+["productId","name","price","category","description"].forEach(id=>{
+document.getElementById(id).value="";
+});
+
 document.getElementById("stock").value="0";
 document.getElementById("photo").value="";
 document.getElementById("preview").src="";
+
 document.getElementById("formTitle").textContent="Tambah Produk";
+
 oldImage="";
-document.getElementById("formBox").scrollIntoView({behavior:"smooth"});
-}
-document.getElementById("photo").addEventListener("change",function(){
-const f=this.files[0];if(!f)return;
-if(f.size>5*1024*1024){message("Foto maksimal 5 MB.","err");this.value="";return}
-if(!["image/jpeg","image/png","image/webp"].includes(f.type)){message("Format foto harus JPG, PNG, WEBP.","err");this.value="";return}
-document.getElementById("preview").src=URL.createObjectURL(f);
+
+document.getElementById("formBox").scrollIntoView({
+behavior:"smooth"
 });
+}
+
+// PREVIEW FOTO
+document.getElementById("photo").addEventListener("change",function(){
+
+const f=this.files[0];
+
+if(!f)return;
+
+if(f.size>5*1024*1024){
+message("Foto maksimal 5 MB.","err");
+this.value="";
+return;
+}
+
+if(!["image/jpeg","image/png","image/webp"].includes(f.type)){
+message("Format foto harus JPG, PNG, WEBP.","err");
+this.value="";
+return;
+}
+
+document.getElementById("preview").src=URL.createObjectURL(f);
+
+});
+
+// UPLOAD FOTO
 async function uploadPhoto(file){
-const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");
+
+const ext=file.name.split(".").pop().toLowerCase()
+.replace(/[^a-z0-9]/g,"");
+
 const path=Date.now()+"-"+crypto.randomUUID()+"."+ext;
-const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+
+const {error}=await db.storage
+.from(BUCKET)
+.upload(path,file,{
+cacheControl:"3600",
+upsert:false,
+contentType:file.type
+});
+
 if(error)throw error;
+
 return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
+
+// SIMPAN PRODUK
 async function saveProduct(){
-if(busy)return;hideMessage();
+
+if(busy)return;
+
+hideMessage();
+
 const id=document.getElementById("productId").value;
 const name=document.getElementById("name").value.trim();
 const rawPrice=document.getElementById("price").value;
@@ -181,52 +346,146 @@ const stock=Number(document.getElementById("stock").value||0);
 const category=document.getElementById("category").value.trim();
 const description=document.getElementById("description").value.trim();
 const file=document.getElementById("photo").files[0];
-if(!name||rawPrice===""||!Number.isFinite(price)||price<0){message("Nama dan harga wajib diisi.","err");return}
-if(!Number.isInteger(stock)||stock<0){message("Stok harus angka bulat nol atau lebih.","err");return}
-busy=true;const btn=document.getElementById("saveBtn");
-btn.disabled=true;btn.textContent="Menyimpan...";
+
+if(!name||rawPrice===""||!Number.isFinite(price)||price<0){
+message("Nama dan harga wajib diisi.","err");
+return;
+}
+
+if(!Number.isInteger(stock)||stock<0){
+message("Stok harus angka bulat nol atau lebih.","err");
+return;
+}
+
+busy=true;
+
+const btn=document.getElementById("saveBtn");
+btn.disabled=true;
+btn.textContent="Menyimpan...";
+
 try{
-const image_url=file?await uploadPhoto(file):(oldImage||null);
-const product={name,price,stock,category,description,image_url};
+
+const image_url=file
+?await uploadPhoto(file)
+:(oldImage||null);
+
+const product={
+name,
+price,
+stock,
+category,
+description,
+image_url
+};
+
 const result=id
-?await db.from("zeinshop_products").update(product).eq("id",id)
-:await db.from("zeinshop_products").insert(product);
+?await db.from(TABLE).update(product).eq("id",id)
+:await db.from(TABLE).insert(product);
+
 if(result.error)throw result.error;
+
 message(id?"Produk diperbarui!":"Produk berhasil ditambahkan!");
-newProduct();await loadProducts();
-}catch(e){message("Gagal menyimpan: "+e.message,"err")}
-finally{busy=false;btn.disabled=false;btn.textContent="SIMPAN PRODUK"}
+
+newProduct();
+
+await loadProducts();
+
+}catch(e){
+
+message("Gagal menyimpan: "+e.message,"err");
+
+}finally{
+
+busy=false;
+btn.disabled=false;
+btn.textContent="SIMPAN PRODUK";
+
 }
+}
+
+// MUAT DAFTAR PRODUK
 async function loadProducts(){
+
 const box=document.getElementById("productList");
+
 box.textContent="Memuat produk...";
-const {data,error}=await db.from("zeinshop_products").select("*").order("created_at",{ascending:false});
-if(error){box.textContent="Gagal membaca produk: "+error.message;return}
-if(!data.length){box.textContent="Belum ada produk.";return}
-box.innerHTML="";
-data.forEach(p=>{
-const item=document.createElement("div");item.className="product";
-const img=document.createElement("img");img.src=p.image_url||"";img.alt=p.name;
-const info=document.createElement("div");info.className="product-info";
-const title=document.createElement("strong");title.textContent=p.name;
-const price=document.createElement("small");
-price.textContent="Rp "+Number(p.price).toLocaleString("id-ID")+" | Stok: "+(p.stock??0);
-const actions=document.createElement("div");actions.className="actions";
-const edit=document.createElement("button");edit.className="small secondary";edit.textContent="Edit";edit.onclick=()=>editProduct(p.id);
-const del=document.createElement("button");del.className="small danger";del.textContent="Hapus";del.onclick=()=>deleteProduct(p.id,p.name);
-actions.append(edit,del);info.append(title,price,actions);item.append(img,info);box.append(item);
-});
+
+try{
+
+const {data,error}=await db
+.from(TABLE)
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error)throw error;
+
+if(!data||!data.length){
+box.textContent="Belum ada produk.";
+return;
 }
+
+box.innerHTML="";
+
+data.forEach(p=>{
+
+const item=document.createElement("div");
+item.className="product";
+
+const img=document.createElement("img");
+img.src=p.image_url||"";
+img.alt=p.name;
+
+const info=document.createElement("div");
+info.className="product-info";
+
+const title=document.createElement("strong");
+title.textContent=p.name;
+
+const price=document.createElement("small");
+price.textContent=
+"Rp "+Number(p.price).toLocaleString("id-ID")+
+" | Stok: "+(p.stock??0);
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const edit=document.createElement("button");
+edit.className="small secondary";
+edit.textContent="Edit";
+edit.onclick=()=>editProduct(p.id);
+
+const del=document.createElement("button");
+del.className="small danger";
+del.textContent="Hapus";
+del.onclick=()=>deleteProduct(p.id,p.name);
+
+actions.append(edit,del);
+info.append(title,price,actions);
+item.append(img,info);
+box.append(item);
+
+});
+
+}catch(e){
+
+box.textContent="Gagal membaca produk: "+e.message;
+
+}
+}
+
+// EDIT PRODUK
 async function editProduct(id){
-const {data,error}=await db.from("zeinshop_products").select("*").eq("id",id).single();
-if(error){message(error.message,"err");return}
-document.getElementById("productId").value=data.id;
-document.getElementById("name").value=data.name||"";
-document.getElementById("price
-async function editProduct(id){
-const {data,error}=await db.from("zeinshop_products")
-.select("*").eq("id",id).single();
-if(error){message(error.message,"err");return}
+
+try{
+
+const {data,error}=await db
+.from(TABLE)
+.select("*")
+.eq("id",id)
+.single();
+
+if(error)throw error;
+
 document.getElementById("productId").value=data.id;
 document.getElementById("name").value=data.name||"";
 document.getElementById("price").value=data.price??0;
@@ -235,34 +494,68 @@ document.getElementById("category").value=data.category||"";
 document.getElementById("description").value=data.description||"";
 document.getElementById("photo").value="";
 document.getElementById("preview").src=data.image_url||"";
+
 document.getElementById("formTitle").textContent="Edit Produk";
+
 oldImage=data.image_url||"";
-document.getElementById("formBox").scrollIntoView({behavior:"smooth"});
-}
 
-async function deleteProduct(id,name){
-if(!confirm("Yakin ingin menghapus "+name+"?"))return;
-if(busy)return;
-busy=true;
-try{
-const {error}=await db.from("zeinshop_products").delete().eq("id",id);
-if(error)throw error;
-message("Produk berhasil dihapus.");
-await loadProducts();
+document.getElementById("formBox").scrollIntoView({
+behavior:"smooth"
+});
+
 }catch(e){
-message("Gagal menghapus: "+e.message,"err");
-}finally{busy=false}
+
+message("Gagal membuka produk: "+e.message,"err");
+
+}
 }
 
+// HAPUS PRODUK
+async function deleteProduct(id,name){
+
+if(!confirm("Yakin ingin menghapus "+name+"?"))return;
+
+if(busy)return;
+
+busy=true;
+
+try{
+
+const {error}=await db
+.from(TABLE)
+.delete()
+.eq("id",id);
+
+if(error)throw error;
+
+message("Produk berhasil dihapus.");
+
+await loadProducts();
+
+}catch(e){
+
+message("Gagal menghapus: "+e.message,"err");
+
+}finally{
+
+busy=false;
+
+}
+}
+
+// STATUS AUTH
 db.auth.onAuthStateChange((event)=>{
+
 if(event==="SIGNED_OUT"){
 currentUser=null;
 showLogin();
 }
+
 });
 
+// MULAI APLIKASI
 checkAdmin();
+
 </script>
 </body>
 </html>
-  
