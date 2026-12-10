@@ -2,504 +2,677 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zeinshop313 - Toko Belanja Hemat</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeinshop313 - Toko Belanja Hemat</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f0f2dc;
-      color: #333;
-    }
+<style>
+*{box-sizing:border-box}
 
-    /* HEADER BERJALAN */
-    .header {
-      background: #7350a3;
-      color: #ff9800;
-      padding: 15px 0;
-      overflow: hidden;
-      border-bottom: 4px solid #e9e1c9;
-    }
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f0f2dc;
+  color:#333;
+}
 
-    .marquee {
-      width: max-content;
-      white-space: nowrap;
-      font-size: 23px;
-      font-weight: bold;
-      animation: berjalan 18s linear infinite;
-    }
+.header{
+  background:#7350a3;
+  color:#ff9800;
+  padding:15px 0;
+  overflow:hidden;
+  border-bottom:4px solid #e9e1c9;
+}
 
-    @keyframes berjalan {
-      from { transform: translateX(100vw); }
-      to { transform: translateX(-100%); }
-    }
+.marquee{
+  width:max-content;
+  white-space:nowrap;
+  font-size:23px;
+  font-weight:bold;
+  animation:berjalan 18s linear infinite;
+}
 
-    .subheader {
-      text-align: center;
-      padding: 12px;
-      background: #e9e1c9;
-      color: #51442d;
-    }
+@keyframes berjalan{
+  from{transform:translateX(100vw)}
+  to{transform:translateX(-100%)}
+}
 
-    .container {
-      max-width: 1000px;
-      margin: auto;
-      padding: 16px;
-    }
+.subheader{
+  text-align:center;
+  padding:12px;
+  background:#e9e1c9;
+  color:#51442d;
+}
 
-    h2 {
-      text-align: center;
-      color: #67448c;
-    }
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:16px;
+}
 
-    .produk-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 16px;
-    }
+h2{
+  text-align:center;
+  color:#67448c;
+}
 
-    .produk {
-      background: white;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      box-shadow: 0 3px 10px #00000015;
-    }
+.produk-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:16px;
+}
 
-    .produk img {
-      width: 100%;
-      height: 175px;
-      object-fit: contain;
-      border-radius: 8px;
-      background: #faf9f2;
-    }
+.produk{
+  background:white;
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+  box-shadow:0 3px 10px #00000015;
+}
 
-    .produk h3 {
-      font-size: 17px;
-      margin: 10px 0;
-    }
+.produk img{
+  width:100%;
+  height:175px;
+  object-fit:contain;
+  border-radius:8px;
+  background:#faf9f2;
+}
 
-    .harga {
-      font-size: 19px;
-      font-weight: bold;
-      color: #e87500;
-      margin: 10px 0;
-    }
+.produk h3{
+  font-size:17px;
+  margin:10px 0;
+}
 
-    button {
-      border: none;
-      border-radius: 7px;
-      padding: 11px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: bold;
-    }
+.harga{
+  font-size:19px;
+  font-weight:bold;
+  color:#e87500;
+  margin:10px 0;
+}
 
-    .tambah {
-      width: 100%;
-      background: #7350a3;
-      color: white;
-    }
+button{
+  border:none;
+  border-radius:7px;
+  padding:11px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:bold;
+}
 
-    .tambah:active, .checkout:active {
-      opacity: 0.75;
-    }
+.tambah{
+  width:100%;
+  background:#7350a3;
+  color:white;
+}
 
-    .panel {
-      background: white;
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 22px;
-      box-shadow: 0 3px 10px #00000012;
-    }
+.tambah:disabled{
+  background:#aaa;
+  cursor:not-allowed;
+}
 
-    .cart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+.panel{
+  background:white;
+  border-radius:12px;
+  padding:16px;
+  margin-top:22px;
+  box-shadow:0 3px 10px #00000012;
+}
 
-    .cart-header h2 {
-      text-align: left;
-      margin: 0 0 12px;
-    }
+.cart-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
 
-    .badge-cart {
-      background: #e87500;
-      color: white;
-      border-radius: 20px;
-      padding: 7px 12px;
-      font-weight: bold;
-    }
+.cart-header h2{
+  text-align:left;
+  margin:0 0 12px;
+}
 
-    .item-cart {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid #eee;
-      padding: 12px 0;
-    }
+.badge-cart{
+  background:#e87500;
+  color:white;
+  border-radius:20px;
+  padding:7px 12px;
+  font-weight:bold;
+}
 
-    .item-info {
-      flex: 1;
-    }
+.item-cart{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid #eee;
+  padding:12px 0;
+}
 
-    .jumlah {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
+.item-info{flex:1}
 
-    .jumlah button {
-      padding: 6px 11px;
-      background: #eee7f5;
-      color: #67448c;
-    }
+.jumlah{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
 
-    .hapus {
-      background: #fbe5e5;
-      color: #a11;
-      margin-top: 5px;
-    }
+.jumlah button{
+  padding:6px 11px;
+  background:#eee7f5;
+  color:#67448c;
+}
 
-    .total {
-      font-size: 21px;
-      font-weight: bold;
-      color: #e87500;
-      text-align: right;
-      margin: 18px 0;
-    }
+.hapus{
+  background:#fbe5e5;
+  color:#a11;
+  margin-top:5px;
+}
 
-    label {
-      display: block;
-      margin-top: 13px;
-      font-weight: bold;
-    }
+.total{
+  font-size:21px;
+  font-weight:bold;
+  color:#e87500;
+  text-align:right;
+  margin:18px 0;
+}
 
-    input, textarea, select {
-      width: 100%;
-      padding: 12px;
-      margin-top: 6px;
-      border: 1px solid #ccc;
-      border-radius: 7px;
-      font-size: 15px;
-      background: white;
-    }
+label{
+  display:block;
+  margin-top:13px;
+  font-weight:bold;
+}
 
-    .checkout {
-      width: 100%;
-      margin-top: 18px;
-      padding: 14px;
-      background: #168b48;
-      color: white;
-      font-size: 16px;
-    }
+input,textarea,select{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border:1px solid #ccc;
+  border-radius:7px;
+  font-size:15px;
+  background:white;
+}
 
-    .catatan {
-      font-size: 13px;
-      color: #666;
-      line-height: 1.6;
-    }
+.checkout{
+  width:100%;
+  margin-top:18px;
+  padding:14px;
+  background:#168b48;
+  color:white;
+  font-size:16px;
+}
 
-    footer {
-      margin-top: 25px;
-      padding: 22px 12px;
-      text-align: center;
-      background: #7350a3;
-      color: white;
-    }
+.catatan{
+  font-size:13px;
+  color:#666;
+  line-height:1.6;
+}
 
-    @media (max-width: 400px) {
-      .produk-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
+#statusProduk{
+  text-align:center;
+  font-size:14px;
+  color:#67448c;
+  padding:10px;
+}
 
-      .produk img {
-        height: 135px;
-      }
+footer{
+  margin-top:25px;
+  padding:22px 12px;
+  text-align:center;
+  background:#7350a3;
+  color:white;
+}
 
-      .produk {
-        padding: 9px;
-      }
-    }
-  </style>
+@media(max-width:400px){
+  .produk-list{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .produk img{height:135px}
+  .produk{padding:9px}
+}
+</style>
 </head>
 
 <body>
 
-  <header class="header">
-    <div class="marquee">
-      Selamat datang, Ahlan wa Sahlan di Toko Belanja Hemat Anda "Zeinshop313" ✨
-    </div>
-  </header>
-
-  <div class="subheader">
-    Belanja hemat, mudah, dan praktis!
+<header class="header">
+  <div class="marquee">
+    Selamat datang, Ahlan wa Sahlan di Toko Belanja Hemat Anda "Zeinshop313" ✨
   </div>
+</header>
 
-  <main class="container">
+<div class="subheader">
+  Belanja hemat, mudah, dan praktis!
+</div>
 
-    <h2>🛍️ Produk Pilihan Kami</h2>
+<main class="container">
 
-    <section class="produk-list">
+<h2>🛍️ Produk Pilihan Kami</h2>
 
-      <article class="produk">
-        <img
-          src="assets/kopi-jahe.jpg"
-          alt="Kopi Jahe"
-          onerror="this.onerror=null;this.src='https://placehold.co/400x400/faf4e8/67448c?text=Foto+Kopi+Jahe';"
-        >
-        <h3>Kopi Jahe</h3>
-        <p class="catatan">Kopi jahe pilihan</p>
-        <div class="harga">Rp5.000</div>
-        <button class="tambah" onclick="tambahKeranjang('kopi')">
-          🛒 Tambah ke Keranjang
-        </button>
-      </article>
+<p id="statusProduk">Menghubungkan ke Zeinshop313...</p>
 
-      <article class="produk">
-        <img
-          src="assets/mahadir.jpg"
-          alt="Minyak Wangi Mahadir"
-          onerror="this.onerror=null;this.src='https://placehold.co/400x400/faf4e8/67448c?text=Minyak+Wangi+Mahadir';"
-        >
-        <h3>Minyak Wangi Mahadir</h3>
-        <p class="catatan">Wewangian pilihan</p>
-        <div class="harga">Rp25.000</div>
-        <button class="tambah" onclick="tambahKeranjang('mahadir')">
-          🛒 Tambah ke Keranjang
-        </button>
-      </article>
+<section class="produk-list" id="daftarProduk"></section>
 
-    </section>
+<section class="panel" id="keranjang">
 
-    <section class="panel" id="keranjang">
-      <div class="cart-header">
-        <h2>🛒 Keranjang Belanja</h2>
-        <span class="badge-cart" id="jumlahKeranjang">0 barang</span>
-      </div>
+<div class="cart-header">
+  <h2>🛒 Keranjang Belanja</h2>
+  <span class="badge-cart" id="jumlahKeranjang">0 barang</span>
+</div>
 
-      <div id="isiKeranjang">
-        <p>Keranjang masih kosong. Silakan pilih produk.</p>
-      </div>
+<div id="isiKeranjang">
+  <p>Keranjang masih kosong. Silakan pilih produk.</p>
+</div>
 
-      <div class="total" id="totalHarga">Total: Rp0</div>
-    </section>
+<div class="total" id="totalHarga">Total: Rp0</div>
 
-    <section class="panel">
-      <h2>📦 Checkout Pesanan</h2>
+</section>
 
-      <form id="formCheckout">
-        <label for="nama">Nama pembeli</label>
-        <input id="nama" type="text"
-          placeholder="Masukkan nama lengkap"
-          required>
+<section class="panel">
 
-        <label for="telepon">Nomor HP pembeli</label>
-        <input id="telepon" type="tel"
-          placeholder="Contoh: 08xxxxxxxxxx"
-          required>
+<h2>📦 Checkout Pesanan</h2>
 
-        <label for="alamat">Alamat pengiriman lengkap</label>
-        <textarea id="alamat" rows="3"
-          placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota"
-          required></textarea>
+<form id="formCheckout">
 
-        <label for="kurir">Pilihan jasa pengiriman</label>
-        <select id="kurir" required>
-          <option value="">-- Pilih jasa pengiriman --</option>
-          <option>JNE (perlu konfirmasi layanan)</option>
-          <option>J&T Express (perlu konfirmasi layanan)</option>
-          <option>SiCepat (perlu konfirmasi layanan)</option>
-          <option>Pos Indonesia (perlu konfirmasi layanan)</option>
-          <option>Anteraja (perlu konfirmasi layanan)</option>
-          <option>SPX Express (perlu konfirmasi layanan)</option>
-          <option>Kurir lokal (perlu konfirmasi)</option>
-        </select>
+<label for="nama">Nama pembeli</label>
+<input id="nama" type="text" placeholder="Masukkan nama lengkap" required>
 
-        <label for="pembayaran">Metode pembayaran</label>
-        <select id="pembayaran" required>
-          <option value="COD">COD - Bayar saat barang diterima</option>
-        </select>
+<label for="telepon">Nomor HP pembeli</label>
+<input id="telepon" type="tel" placeholder="Contoh: 08xxxxxxxxxx" required>
 
-        <label for="catatan">Catatan pesanan (opsional)</label>
-        <textarea id="catatan" rows="2"
-          placeholder="Catatan tambahan untuk penjual"></textarea>
+<label for="alamat">Alamat pengiriman lengkap</label>
+<textarea id="alamat" rows="3" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota" required></textarea>
 
-        <button type="submit" class="checkout">
-          💬 Checkout melalui WhatsApp
-        </button>
-      </form>
+<label for="kurir">Pilihan jasa pengiriman</label>
+<select id="kurir" required>
+<option value="">-- Pilih jasa pengiriman --</option>
+<option>JNE (perlu konfirmasi layanan)</option>
+<option>J&T Express (perlu konfirmasi layanan)</option>
+<option>SiCepat (perlu konfirmasi layanan)</option>
+<option>Pos Indonesia (perlu konfirmasi layanan)</option>
+<option>Anteraja (perlu konfirmasi layanan)</option>
+<option>SPX Express (perlu konfirmasi layanan)</option>
+<option>Kurir lokal (perlu konfirmasi)</option>
+</select>
 
-      <p class="catatan">
-        Pesanan akan dikirim ke WhatsApp penjual untuk dikonfirmasi.
-        Ongkos kirim, ketersediaan kurir, cakupan COD, dan total akhir
-        harus disepakati sebelum pesanan dikirim.
-      </p>
-    </section>
+<label for="pembayaran">Metode pembayaran</label>
+<select id="pembayaran" required>
+<option value="COD">COD - Bayar saat barang diterima</option>
+</select>
 
-  </main>
+<label for="catatan">Catatan pesanan (opsional)</label>
+<textarea id="catatan" rows="2" placeholder="Catatan tambahan untuk penjual"></textarea>
 
-  <footer>
-    <strong>Zeinshop313</strong>
-    <p>Terima kasih telah berbelanja bersama kami ❤️</p>
-    <p>Pesanan dan pertanyaan: WhatsApp penjual</p>
-  </footer>
+<button type="submit" class="checkout">
+💬 Checkout melalui WhatsApp
+</button>
 
-  <script>
-    const produk = {
-      kopi: {
-        nama: "Kopi Jahe",
-        harga: 5000
-      },
-      mahadir: {
-        nama: "Minyak Wangi Mahadir",
-        harga: 25000
-      }
-    };
+</form>
 
-    const keranjang = {};
+<p class="catatan">
+Pesanan akan dikirim ke WhatsApp penjual untuk dikonfirmasi.
+Ongkos kirim, ketersediaan kurir, cakupan COD, dan total akhir
+harus disepakati sebelum pesanan dikirim.
+</p>
 
-    function rupiah(angka) {
-      return "Rp" + angka.toLocaleString("id-ID");
-    }
+</section>
+</main>
 
-    function tambahKeranjang(id) {
-      if (!keranjang[id]) {
-        keranjang[id] = 0;
-      }
+<footer>
+<strong>Zeinshop313</strong>
+<p>Terima kasih telah berbelanja bersama kami ❤️</p>
+<p>Pesanan dan pertanyaan: WhatsApp penjual</p>
+</footer>
 
-      keranjang[id]++;
-      tampilkanKeranjang();
-    }
+<script>
+"use strict";
 
-    function ubahJumlah(id, perubahan) {
-      if (!keranjang[id]) return;
+// =================================
+// KONEKSI SUPABASE
+// =================================
 
-      keranjang[id] += perubahan;
+const SUPABASE_URL =
+"https://cauhaaqyriklxlofqsvc.supabase.co";
 
-      if (keranjang[id] <= 0) {
-        delete keranjang[id];
-      }
+const SUPABASE_KEY =
+"sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
 
-      tampilkanKeranjang();
-    }
+const TABLE = "zeinshop_products";
 
-    function hapusProduk(id) {
-      delete keranjang[id];
-      tampilkanKeranjang();
-    }
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
-    function tampilkanKeranjang() {
-      const tempat = document.getElementById("isiKeranjang");
-      let jumlahTotal = 0;
-      let hargaTotal = 0;
-      let html = "";
+const produk = {};
+const keranjang = {};
 
-      for (const id in keranjang) {
-        const item = produk[id];
-        const jumlah = keranjang[id];
-        const subtotal = item.harga * jumlah;
+// =================================
+// FORMAT RUPIAH
+// =================================
 
-        jumlahTotal += jumlah;
-        hargaTotal += subtotal;
+function rupiah(angka){
+return "Rp" + Number(angka).toLocaleString("id-ID");
+}
 
-        html += `
-          <div class="item-cart">
-            <div class="item-info">
-              <strong>${item.nama}</strong><br>
-              ${rupiah(item.harga)} x ${jumlah}<br>
-              <strong>${rupiah(subtotal)}</strong><br>
-              <button class="hapus"
-                onclick="hapusProduk('${id}')">
-                Hapus
-              </button>
-            </div>
-            <div class="jumlah">
-              <button onclick="ubahJumlah('${id}', -1)">−</button>
-              <strong>${jumlah}</strong>
-              <button onclick="ubahJumlah('${id}', 1)">+</button>
-            </div>
-          </div>
-        `;
-      }
+// =================================
+// MEMUAT PRODUK SUPABASE
+// =================================
 
-      tempat.innerHTML = html ||
-        "<p>Keranjang masih kosong. Silakan pilih produk.</p>";
+async function muatProduk(){
 
-      document.getElementById("jumlahKeranjang").textContent =
-        jumlahTotal + " barang";
+const tempat = document.getElementById("daftarProduk");
+const status = document.getElementById("statusProduk");
 
-      document.getElementById("totalHarga").textContent =
-        "Total: " + rupiah(hargaTotal);
-    }
+status.textContent = "Sedang mengambil produk...";
 
-    document.getElementById("formCheckout").addEventListener(
-      "submit",
-      function(event) {
-        event.preventDefault();
+try{
 
-        if (Object.keys(keranjang).length === 0) {
-          alert("Keranjang masih kosong. Tambahkan produk dahulu.");
-          return;
-        }
+const {data,error} = await db
+.from(TABLE)
+.select("id,name,price,stock,category,description,image_url")
+.order("created_at",{ascending:false});
 
-        const nama = document.getElementById("nama").value.trim();
-        const telepon = document.getElementById("telepon").value.trim();
-        const alamat = document.getElementById("alamat").value.trim();
-        const kurir = document.getElementById("kurir").value;
-        const pembayaran = document.getElementById("pembayaran").value;
-        const catatan = document.getElementById("catatan").value.trim();
+if(error) throw error;
 
-        let pesan = "PESANAN BARU - ZEINSHOP313\n\n";
-        pesan += "Nama: " + nama + "\n";
-        pesan += "Nomor HP: " + telepon + "\n";
-        pesan += "Alamat: " + alamat + "\n\n";
-        pesan += "DAFTAR PRODUK:\n";
+tempat.replaceChildren();
 
-        let total = 0;
+Object.keys(produk).forEach(id=>{
+delete produk[id];
+});
 
-        for (const id in keranjang) {
-          const item = produk[id];
-          const jumlah = keranjang[id];
-          const subtotal = item.harga * jumlah;
+if(!data || data.length === 0){
+status.textContent = "Belum ada produk tersedia.";
+tampilkanKeranjang();
+return;
+}
 
-          total += subtotal;
-          pesan += "- " + item.nama + " x " + jumlah +
-            " = " + rupiah(subtotal) + "\n";
-        }
+data.forEach(p=>{
 
-        pesan += "\nSubtotal produk: " + rupiah(total) + "\n";
-        pesan += "Kurir pilihan: " + kurir + "\n";
-        pesan += "Pembayaran: " + pembayaran + "\n";
-        pesan += "Ongkos kirim: mohon konfirmasi\n";
-        pesan += "Total akhir: menunggu konfirmasi ongkir\n";
+const id = String(p.id);
 
-        if (catatan) {
-          pesan += "Catatan: " + catatan + "\n";
-        }
+produk[id] = {
+id:p.id,
+nama:p.name,
+harga:Number(p.price),
+stok:Number(p.stock ?? 0),
+kategori:p.category || "",
+deskripsi:p.description || "",
+foto:p.image_url || ""
+};
 
-        pesan += "\nMohon konfirmasi stok, ongkir, dan ketersediaan COD.";
+const item = produk[id];
 
-        const nomorPenjual = "6281991391551";
-        const url = "https://wa.me/" + nomorPenjual +
-          "?text=" + encodeURIComponent(pesan);
+const card = document.createElement("article");
+card.className = "produk";
 
-        window.open(url, "_blank");
-      }
-    );
+const img = document.createElement("img");
+img.alt = item.nama;
+img.loading = "lazy";
 
-    tampilkanKeranjang();
-  </script>
+img.src = item.foto ||
+"https://placehold.co/400x400/faf4e8/67448c?text=Foto+Produk";
+
+img.onerror = function(){
+this.onerror = null;
+this.src = "https://placehold.co/400x400/faf4e8/67448c?text=Foto+Tidak+Tersedia";
+};
+
+const nama = document.createElement("h3");
+nama.textContent = item.nama;
+
+const deskripsi = document.createElement("p");
+deskripsi.className = "catatan";
+deskripsi.textContent = item.deskripsi || item.kategori;
+
+const harga = document.createElement("div");
+harga.className = "harga";
+harga.textContent = rupiah(item.harga);
+
+const tombol = document.createElement("button");
+tombol.className = "tambah";
+tombol.textContent = item.stok <= 0
+? "Stok habis"
+: "🛒 Tambah ke Keranjang";
+
+tombol.disabled = item.stok <= 0;
+
+tombol.onclick = function(){
+tambahKeranjang(id);
+};
+
+card.append(img,nama,deskripsi,harga,tombol);
+tempat.appendChild(card);
+
+});
+
+status.textContent =
+"Produk berhasil dimuat: " + data.length;
+
+tampilkanKeranjang();
+
+}catch(error){
+
+console.error("Kesalahan Supabase:",error);
+
+status.textContent =
+"Gagal memuat produk: " + error.message;
+
+}
+}
+
+// =================================
+// TAMBAH KERANJANG
+// =================================
+
+function tambahKeranjang(id){
+
+const item = produk[id];
+
+if(!item) return;
+
+if(!keranjang[id]){
+keranjang[id] = 0;
+}
+
+if(keranjang[id] >= item.stok){
+alert("Stok produk tidak mencukupi.");
+return;
+}
+
+keranjang[id]++;
+
+tampilkanKeranjang();
+}
+
+// =================================
+// UBAH JUMLAH
+// =================================
+
+function ubahJumlah(id,perubahan){
+
+if(!keranjang[id]) return;
+
+const baru = keranjang[id] + perubahan;
+
+if(baru > produk[id].stok){
+alert("Jumlah melebihi stok tersedia.");
+return;
+}
+
+keranjang[id] = baru;
+
+if(keranjang[id] <= 0){
+delete keranjang[id];
+}
+
+tampilkanKeranjang();
+}
+
+// =================================
+// HAPUS PRODUK KERANJANG
+// =================================
+
+function hapusProduk(id){
+delete keranjang[id];
+tampilkanKeranjang();
+}
+
+// =================================
+// TAMPILKAN KERANJANG
+// =================================
+
+function tampilkanKeranjang(){
+
+const tempat = document.getElementById("isiKeranjang");
+
+let jumlahTotal = 0;
+let hargaTotal = 0;
+
+tempat.replaceChildren();
+
+for(const id in keranjang){
+
+const item = produk[id];
+
+if(!item) continue;
+
+const jumlah = keranjang[id];
+const subtotal = item.harga * jumlah;
+
+jumlahTotal += jumlah;
+hargaTotal += subtotal;
+
+const baris = document.createElement("div");
+baris.className = "item-cart";
+
+const info = document.createElement("div");
+info.className = "item-info";
+
+const nama = document.createElement("strong");
+nama.textContent = item.nama;
+
+const detail = document.createElement("p");
+detail.textContent = rupiah(item.harga) + " x " + jumlah;
+
+const sub = document.createElement("strong");
+sub.textContent = rupiah(subtotal);
+
+const hapus = document.createElement("button");
+hapus.className = "hapus";
+hapus.textContent = "Hapus";
+hapus.onclick = ()=>hapusProduk(id);
+
+info.append(nama,detail,sub,document.createElement("br"),hapus);
+
+const kontrol = document.createElement("div");
+kontrol.className = "jumlah";
+
+const kurang = document.createElement("button");
+kurang.textContent = "−";
+kurang.onclick = ()=>ubahJumlah(id,-1);
+
+const angka = document.createElement("strong");
+angka.textContent = jumlah;
+
+const tambah = document.createElement("button");
+tambah.textContent = "+";
+tambah.onclick = ()=>ubahJumlah(id,1);
+
+kontrol.append(kurang,angka,tambah);
+
+baris.append(info,kontrol);
+tempat.appendChild(baris);
+
+}
+
+if(jumlahTotal === 0){
+tempat.innerHTML =
+"<p>Keranjang masih kosong. Silakan pilih produk.</p>";
+}
+
+document.getElementById("jumlahKeranjang").textContent =
+jumlahTotal + " barang";
+
+document.getElementById("totalHarga").textContent =
+"Total: " + rupiah(hargaTotal);
+
+}
+
+// =================================
+// CHECKOUT WHATSAPP
+// =================================
+
+document.getElementById("formCheckout").addEventListener(
+"submit",
+function(event){
+
+event.preventDefault();
+
+if(Object.keys(keranjang).length === 0){
+alert("Keranjang masih kosong. Tambahkan produk dahulu.");
+return;
+}
+
+const nama = document.getElementById("nama").value.trim();
+const telepon = document.getElementById("telepon").value.trim();
+const alamat = document.getElementById("alamat").value.trim();
+const kurir = document.getElementById("kurir").value;
+const pembayaran = document.getElementById("pembayaran").value;
+const catatan = document.getElementById("catatan").value.trim();
+
+let pesan = "PESANAN BARU - ZEINSHOP313\n\n";
+
+pesan += "Nama: " + nama + "\n";
+pesan += "Nomor HP: " + telepon + "\n";
+pesan += "Alamat: " + alamat + "\n\n";
+pesan += "DAFTAR PRODUK:\n";
+
+let total = 0;
+
+for(const id in keranjang){
+
+const item = produk[id];
+const jumlah = keranjang[id];
+const subtotal = item.harga * jumlah;
+
+total += subtotal;
+
+pesan += "- " + item.nama + " x " + jumlah +
+" = " + rupiah(subtotal) + "\n";
+
+}
+
+pesan += "\nSubtotal produk: " + rupiah(total) + "\n";
+pesan += "Kurir pilihan: " + kurir + "\n";
+pesan += "Pembayaran: " + pembayaran + "\n";
+pesan += "Ongkos kirim: mohon konfirmasi\n";
+pesan += "Total akhir: menunggu konfirmasi ongkir\n";
+
+if(catatan){
+pesan += "Catatan: " + catatan + "\n";
+}
+
+pesan += "\nMohon konfirmasi stok, ongkir, dan ketersediaan COD.";
+
+const nomorPenjual = "6281991391551";
+
+const url = "https://wa.me/" + nomorPenjual +
+"?text=" + encodeURIComponent(pesan);
+
+window.open(url,"_blank");
+
+}
+);
+
+// =================================
+// JALANKAN WEBSITE
+// =================================
+
+tampilkanKeranjang();
+muatProduk();
+
+</script>
 
 </body>
 </html>
